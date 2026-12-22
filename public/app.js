@@ -546,7 +546,8 @@ async function loadConfig() {
   $('region').innerHTML = config.regions.map((r) => `<option value="${esc(r.code)}">${esc(r.name)}</option>`).join('');
   $('region').value = S.region;
   const name = config.regions.find((r) => r.code === S.region)?.name || S.region;
-  $('region-name').textContent = matchMedia('(max-width: 699px)').matches ? S.region : name;
+  $('region-name').textContent = name;
+  $('region-code').textContent = S.region;
 }
 
 async function start() {

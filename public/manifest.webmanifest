@@ -1,6 +1,6 @@
 {
-  "name": "Time to Watch",
-  "short_name": "Time to Watch",
+  "name": "Time 2 Watch",
+  "short_name": "Time 2 Watch",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ff5130",

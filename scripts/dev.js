@@ -37,5 +37,5 @@ server.on('error', (err) => {
   console.log(`Port ${port} is busy, trying ${port + 1}…`);
   server.listen(++port, '127.0.0.1');
 });
-server.on('listening', () => console.log(`Time to Watch: http://localhost:${port}`));
+server.on('listening', () => console.log(`Time 2 Watch: http://localhost:${port}`));
 server.listen(port, '127.0.0.1');

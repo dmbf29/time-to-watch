@@ -1,4 +1,6 @@
-# Time to Watch
+# Time 2 Watch
+
+Live at [time-2-watch.netlify.app](https://time-2-watch.netlify.app).
 
 Search every streaming app at once, and filter by length, genre, rating, release date, language and cost.
 

@@ -36,6 +36,8 @@ nav { position: relative; z-index: 1; display: flex; align-items: center; gap: 8
 .pill { min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 22px; background: #fff; color: var(--plum); font-weight: 600; }
 .pill[aria-pressed=true] { background: var(--plum); color: #fff; }
 .country { position: relative; }
+@media (max-width: 699px) { #region-name { display: none; } }
+@media (min-width: 700px) { #region-code { display: none; } }
 .country select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .country:focus-within { outline: 3px solid var(--plum); outline-offset: 3px; }
 .country option { background: #fff; color: var(--plum); }
