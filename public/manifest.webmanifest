@@ -1,0 +1,9 @@
+{
+  "name": "Time to Watch",
+  "short_name": "Time to Watch",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ff5130",
+  "theme_color": "#ff5130",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time to Watch</title>
+<meta name="description" content="Search every streaming app at once, and filter by length, genre, rating and more.">
+<meta name="theme-color" content="#ff5130">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div id="page">
+  <header class="hero">
+    <nav>
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="36" height="36">Time to Watch</a>
+      <button id="saved-toggle" class="pill" aria-pressed="false">Saved <b id="saved-count">0</b></button>
+      <div class="pill country"><span id="region-name" aria-hidden="true">…</span><span aria-hidden="true">▾</span><select id="region" aria-label="Country"></select></div>
+    </nav>
+    <div class="pitch">
+      <h1>Find a movie on the apps you already have</h1>
+      <form id="search" role="search">
+        <label class="sr" for="q">Movie title</label>
+        <input id="q" type="search" placeholder="Search by title" autocomplete="off" enterkeyhint="search" maxlength="100">
+        <button id="pick" type="button">Pick for me</button>
+      </form>
+      <p id="clock-text"></p>
+    </div>
+    <svg id="clock" viewBox="-110 -110 220 220" aria-hidden="true">
+      <circle r="108" fill="#2b0b1f" opacity=".16" cx="5" cy="7"/>
+      <circle r="106" fill="#ffd02e"/>
+      <circle r="92" fill="#fff6e0"/>
+      <path id="wedge" fill="#ff9ec7"/>
+      <g id="ticks" stroke="#2b0b1f" stroke-linecap="round"></g>
+      <line id="hour" y2="-50" stroke="#2b0b1f" stroke-width="10" stroke-linecap="round"/>
+      <line id="minute" y2="-74" stroke="#2b0b1f" stroke-width="6" stroke-linecap="round"/>
+      <circle r="17" fill="#ff5130"/>
+      <path d="M-5-8v16L9 0z" fill="#fff"/>
+    </svg>
+  </header>
+
+  <section class="services" id="services-band" aria-labelledby="services-title">
+    <div class="services-head"><h2 id="services-title">Pick your apps</h2><button id="open-services" type="button">All apps</button></div>
+    <div id="services" class="scroll"></div>
+  </section>
+
+  <div id="quick" class="scroll" aria-label="Quick filters"></div>
+
+  <div class="layout">
+    <main>
+      <div class="bar">
+        <h2 id="heading" tabindex="-1">Movies</h2>
+        <label id="sort-wrap">Sort by
+          <select id="sort"><option value="popular">Most popular</option><option value="rating">Highest rated</option><option value="newest">Newest</option></select>
+        </label>
+      </div>
+      <div id="active"></div>
+      <p id="status" role="status"></p>
+      <ul id="grid"></ul>
+      <button id="more" class="solid" hidden>Show more movies</button>
+    </main>
+  </div>
+
+  <footer>
+    <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" width="130" loading="lazy">
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability comes from <a href="https://www.justwatch.com" rel="noopener" target="_blank">JustWatch</a> and can lag behind the apps by a day or so.</p>
+  </footer>
+</div>
+
+<div id="shade" hidden></div>
+<aside id="filters" aria-label="Filters">
+  <div class="sheet-head"><h2>Filters</h2><button id="filters-close" class="round" aria-label="Close filters">✕</button></div>
+  <fieldset>
+    <legend>Length <output id="length-text"></output></legend>
+    <div class="range">
+      <div class="track"><i id="fill"></i></div>
+      <input id="min" type="range" min="40" max="240" step="5" aria-label="Shortest length">
+      <input id="max" type="range" min="40" max="240" step="5" aria-label="Longest length">
+    </div>
+    <div class="chips" id="lengths"></div>
+  </fieldset>
+  <fieldset><legend>Genre</legend><div class="chips" id="genres"></div></fieldset>
+  <fieldset><legend>Cost</legend><div class="segment" id="how"></div></fieldset>
+  <fieldset><legend>Viewer rating</legend><div class="segment" id="rating"></div></fieldset>
+  <fieldset class="pair">
+    <legend class="sr">Release and language</legend>
+    <label>Released<select id="era"></select></label>
+    <label>Original language<select id="lang"></select></label>
+  </fieldset>
+  <div class="sheet-foot"><button id="clear" class="ghost">Clear filters</button><button id="filters-done" class="solid">Show movies</button></div>
+</aside>
+
+<dialog id="all-services" aria-labelledby="all-title">
+  <div class="sheet-head"><h2 id="all-title">All apps</h2><button class="round" data-close aria-label="Close">✕</button></div>
+  <label class="sr" for="service-q">Find an app</label>
+  <input id="service-q" type="search" placeholder="Find an app" autocomplete="off">
+  <div id="service-list"></div>
+  <button class="solid" data-close>Done</button>
+</dialog>
+
+<dialog id="movie" aria-label="Movie details"></dialog>
+<noscript>Time to Watch needs JavaScript to look up movies.</noscript>
+</body>
+</html>

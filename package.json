@@ -1,0 +1,12 @@
+{
+  "name": "time-to-watch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Find a movie across every streaming app, by length, genre, rating and more.",
+  "scripts": {
+    "dev": "node --env-file=.env --watch scripts/dev.js",
+    "test": "node --test"
+  },
+  "engines": { "node": "22.x" }
+}
