@@ -35,6 +35,7 @@ TMDB's free API is for **non-commercial** use. Ads or charging for the app need 
 | Path | What it does |
 | --- | --- |
 | `netlify/functions/api.js` | Receives every `/api/` request and passes it to a file below |
+| `netlify/edge-functions/share.js` | Gives shared links their preview, with the movie's title and picture |
 | `api/discover.js` | Filtered browsing |
 | `api/search.js`, `movie.js`, `saved.js` | Title search, one movie, saved list |
 | `api/config.js`, `region.js` | Apps, genres and countries; the visitor's country |
