@@ -2,7 +2,7 @@
 
 Live at [time-2-watch.netlify.app](https://time-2-watch.netlify.app).
 
-Search every streaming app at once, and filter by length, genre, rating, release date, language and cost.
+Search every streaming app at once, and filter by length, genre, age rating, viewer rating, release date, language and cost.
 
 - Pick the apps you have, in any of about 140 countries.
 - Set a length and the clock shows when you'd be done.
@@ -42,6 +42,7 @@ TMDB's free API is for **non-commercial** use. Ads or charging for the app need 
 | `api/search.js`, `movie.js`, `saved.js` | Title search, one movie, saved list |
 | `api/config.js`, `region.js` | Apps, genres and countries; the visitor's country |
 | `lib/discover.js` | Turns filters into a TMDB query, then re-checks every result |
+| `lib/ratings.js` | Each country's age ratings, such as PG-13 or 12A |
 | `lib/providers.js` | Merges plans of one app ("Netflix", "Netflix Standard with Ads") |
 | `public/` | The page, plus `_headers` for security headers |
 

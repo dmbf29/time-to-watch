@@ -23,7 +23,7 @@ const LANGS = {
   hi: 'Hindi', it: 'Italian', ja: 'Japanese', ko: 'Korean', no: 'Norwegian', pl: 'Polish', pt: 'Portuguese',
   es: 'Spanish', sv: 'Swedish', ta: 'Tamil', te: 'Telugu', th: 'Thai', tr: 'Turkish',
 };
-const DEFAULTS = { min: 0, max: 0, genres: [], how: 'stream', rating: 0, era: '', lang: '', sort: 'popular' };
+const DEFAULTS = { min: 0, max: 0, genres: [], certs: [], how: 'stream', rating: 0, era: '', lang: '', sort: 'popular' };
 
 // ---- storage and state --------------------------------------------------
 
@@ -44,6 +44,7 @@ function clean(raw) {
   return {
     min: minutes(raw.min), max: minutes(raw.max),
     genres: ids(String(raw.genres ?? '')),
+    certs: String(raw.certs ?? '').split(',').filter(Boolean),
     how: oneOf(raw.how, HOW, 'stream'),
     rating: Number(oneOf(raw.rating, RATINGS, 0)),
     era: oneOf(raw.era, ERAS, ''),
@@ -61,13 +62,14 @@ S.region = clean({ region: query.get('region') }).region || clean(store.get('fil
 let text = (query.get('q') || '').trim();
 let view = text ? 'search' : 'browse';
 let saved = ids(String(store.get('saved', [])));
-let config = { providers: [], genres: [], regions: [] };
+let config = { providers: [], genres: [], certs: [], regions: [] };
 let films = [];
 let next = null;
 let run = 0;
 let abort;
 
 const app = (id) => config.providers.find((p) => p.id === id);
+const localCerts = (list) => list.filter((c) => config.certs.includes(c));
 const appIds = () => S.apps.flatMap((id) => app(id)?.ids || []);
 
 function filterParams() {
@@ -175,6 +177,7 @@ function activeFilters() {
     const g = config.genres.find((x) => x.id === id);
     if (g) list.push([g.name, { genres: S.genres.filter((x) => x !== id) }]);
   }
+  for (const c of S.certs) list.push([`Age rating: ${c}`, { certs: S.certs.filter((x) => x !== c) }]);
   if (S.how !== 'stream') list.push([S.how === 'free' ? 'Free' : 'With rentals', { how: 'stream' }]);
   if (S.rating) list.push([`Rated ${S.rating}+`, { rating: 0 }]);
   if (S.era) list.push([ERAS[S.era], { era: '' }]);
@@ -230,6 +233,8 @@ function drawControls() {
     `<button type="button" data-remove="${i}" aria-label="Remove filter: ${esc(label)}">${esc(label)} ✕</button>`).join('') : '');
   fill('lengths', LENGTHS.map((l, i) => toggle(l.label, S.min === l.min && S.max === l.max, `data-length="${i}"`)).join(''));
   fill('genres', config.genres.map((g) => toggle(g.name === 'Science Fiction' ? 'Sci-fi' : g.name, S.genres.includes(g.id), `data-genre="${g.id}"`)).join(''));
+  $('certs-box').hidden = !config.certs.length;
+  fill('certs', config.certs.map((c) => toggle(c, S.certs.includes(c), `data-cert="${esc(c)}"`)).join(''));
   fill('how', Object.entries(HOW).map(([k, label]) => toggle(label, S.how === k, `data-how="${k}"`, '')).join(''));
   fill('rating', Object.entries(RATINGS).map(([k, label]) => toggle(label, S.rating === Number(k), `data-rating="${k}"`, '')).join(''));
   $('era').value = S.era;
@@ -323,7 +328,7 @@ async function load(more = false) {
     } else {
       const [from, to] = S.era.split('-');
       const p = { region: S.region, how: S.how, sort: S.sort, page };
-      const extra = { min: S.min, max: S.max, genres: S.genres, rating: S.rating, lang: S.lang, from, to, providers: appIds() };
+      const extra = { min: S.min, max: S.max, genres: S.genres, certs: S.certs, rating: S.rating, lang: S.lang, from, to, providers: appIds() };
       for (const [k, v] of Object.entries(extra)) if (v && String(v)) p[k] = v;
       data = await api('discover', p, abort.signal);
     }
@@ -509,6 +514,7 @@ $('filters').addEventListener('click', (e) => {
   if (!d) return;
   if (d.length) update(setLength(LENGTHS[d.length]));
   else if (d.genre) update({ genres: flip(S.genres, Number(d.genre)) }, 250);
+  else if (d.cert) update({ certs: flip(S.certs, d.cert) }, 250);
   else if (d.how) update({ how: d.how });
   else if (d.rating) update({ rating: Number(d.rating) });
 });
@@ -551,7 +557,7 @@ $('pick').addEventListener('click', () => {
 $('region').addEventListener('change', async (e) => {
   S.region = e.target.value;
   await loadConfig();
-  update({ apps: S.apps.filter(app) }); // keep the apps that also exist there
+  update({ apps: S.apps.filter(app), certs: localCerts(S.certs) }); // keep what also exists there
 });
 
 // ---- start --------------------------------------------------------------
@@ -588,6 +594,7 @@ async function start() {
     return;
   }
   S.apps = S.apps.filter(app);
+  S.certs = localCerts(S.certs);
   update({});
   if (movie) showMovie(movie, false);
 }

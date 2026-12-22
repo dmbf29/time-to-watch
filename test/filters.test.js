@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { matches, parseFilters, tmdbParams } from '../lib/discover.js';
 import { groupProviders } from '../lib/providers.js';
-import { whereToWatch } from '../lib/tmdb.js';
+import { ageRatings } from '../lib/ratings.js';
+import { mainCert, whereToWatch } from '../lib/tmdb.js';
 
 const filters = (s) => parseFilters(new URLSearchParams(s));
 const offers = { US: { flatrate: [{ provider_id: 8, provider_name: 'Netflix' }], rent: [{ provider_id: 192, provider_name: 'YouTube' }] } };
@@ -23,8 +24,30 @@ test('service and price type must match on the same offer', () => {
   assert.equal(matches({ runtime: 90, offers }, filters('providers=8&region=JP')), false);
 });
 
+test('age ratings are checked in the chosen country', () => {
+  const f = filters('certs=PG,PG-13');
+  assert.equal(tmdbParams(f).certification, 'PG|PG-13');
+  assert.equal(tmdbParams(f).certification_country, 'US');
+  assert.equal(matches({ runtime: 90, offers, certs: { US: 'PG-13' } }, f), true);
+  assert.equal(matches({ runtime: 90, offers, certs: { US: 'R', GB: 'PG' } }, f), false);
+  assert.equal(matches({ runtime: 90, offers, certs: {} }, f), false, 'no rating');
+  assert.deepEqual(filters('certs=U/A 13%2B,MA 15%2B').certs, ['U/A 13+', 'MA 15+']);
+});
+
+test('the cinema rating wins over other cuts and "not rated"', () => {
+  const r = (type, certification) => ({ type, certification });
+  assert.equal(mainCert([r(4, 'PG-13'), r(1, ''), r(3, 'R')]), 'R');
+  assert.equal(mainCert([r(3, 'NR'), r(5, 'PG')]), 'PG');
+  assert.equal(mainCert([r(3, '')]), '');
+});
+
+test('age ratings run mildest first, without unrated', () => {
+  assert.deepEqual(ageRatings([{ certification: 'R', order: 4 }, { certification: 'NR', order: 0 }, { certification: 'G', order: 1 }]), ['G', 'R']);
+  assert.deepEqual(ageRatings(undefined), []);
+});
+
 test('bad input is rejected', () => {
-  for (const s of ['region=USA', 'providers=8,x', 'max=-4', 'how=toString', 'lang=eng', 'page=0']) {
+  for (const s of ['region=USA', 'providers=8,x', 'max=-4', 'how=toString', 'lang=eng', 'certs=PG|R', 'certs=,', 'page=0']) {
     assert.throws(() => filters(s), { status: 400 }, s);
   }
 });
