@@ -18,7 +18,7 @@ Needs Node 22. Copy `.env.example` to `.env` and add your TMDB **API Read Access
 npm run dev
 ```
 
-Open http://localhost:4321. Run the tests with `npm test`.
+Open the address it prints (http://localhost:4321, or the next free port if that one is busy). Run the tests with `npm test`.
 
 ## Host it for free on Vercel
 

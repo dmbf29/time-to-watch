@@ -17,8 +17,8 @@ for (const file of await readdir(apiDir)) {
   handlers[`/api/${file.replace('.js', '')}`] = (await import(new URL(file, apiDir))).GET;
 }
 
-const port = Number(process.env.PORT) || 4321;
-createServer(async (req, res) => {
+let port = Number(process.env.PORT) || 4321;
+const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
   const handler = handlers[url.pathname];
   if (handler) {
@@ -34,4 +34,14 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('Not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`Time to Watch: http://localhost:${port}`));
+});
+
+// If another project already uses the port, try the next one.
+const lastPort = port + 20;
+server.on('error', (err) => {
+  if (err.code !== 'EADDRINUSE' || port >= lastPort) throw err;
+  console.log(`Port ${port} is busy, trying ${port + 1}…`);
+  server.listen(++port, '127.0.0.1');
+});
+server.on('listening', () => console.log(`Time to Watch: http://localhost:${port}`));
+server.listen(port, '127.0.0.1');
