@@ -1,6 +1,6 @@
 import { endpoint } from '../lib/tmdb.js';
 
-// Vercel adds this header at the edge. Nothing is stored.
-export const GET = endpoint(async (q, request) => ({
-  region: request.headers.get('x-vercel-ip-country') || null,
+// Netlify works this out from the visitor's connection. Nothing is stored.
+export const GET = endpoint(async (q, context) => ({
+  region: context?.geo?.country?.code || null,
 }), 0);

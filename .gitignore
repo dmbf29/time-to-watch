@@ -1,6 +1,6 @@
 .env
 .env.*
 !.env.example
-.vercel
+.netlify
 node_modules
 .DS_Store

@@ -7,8 +7,8 @@ Search every streaming app at once, and filter by length, genre, rating, release
 - Save movies to a list (kept in your browser, no account).
 - The address bar holds your filters, so you can bookmark or share a search.
 
-There is no database, build step or npm package. It is static files in `public/` plus a few small
-functions in `api/` that call TMDB, so the token never reaches the browser.
+There is no database, build step or npm package. It is static files in `public/` plus a small
+server function that calls TMDB, so the token never reaches the browser.
 
 ## Run it
 
@@ -20,30 +20,31 @@ npm run dev
 
 Open the address it prints (http://localhost:4321, or the next free port if that one is busy). Run the tests with `npm test`.
 
-## Host it for free on Vercel
+## Host it for free on Netlify
 
-1. Push this folder to a GitHub repository. `.env` is ignored by git, so the token stays out.
-2. On [vercel.com](https://vercel.com), choose **Add New > Project** and import the repository.
-3. Under **Environment Variables**, add `MOVIE_TOKEN` with the same value as in `.env`.
-4. Deploy. The settings are already in `vercel.json`.
+1. Push this folder to GitHub. `.env` is ignored by git, so the token stays out.
+2. On [app.netlify.com](https://app.netlify.com), choose to add a new project from an existing Git
+   repository and pick this one. Leave the build settings alone; `netlify.toml` fills them in.
+3. Add an environment variable `MOVIE_TOKEN` with the same value as in `.env`.
+4. Deploy. If you add or change the variable later, deploy again for it to take effect.
 
-Vercel's free Hobby plan and TMDB's free API are both for **non-commercial** use. Adding ads or
-charging for the app needs paid terms from both.
+TMDB's free API is for **non-commercial** use. Ads or charging for the app need a paid TMDB agreement.
 
 ## How it works
 
 | Path | What it does |
 | --- | --- |
+| `netlify/functions/api.js` | Receives every `/api/` request and passes it to a file below |
 | `api/discover.js` | Filtered browsing |
 | `api/search.js`, `movie.js`, `saved.js` | Title search, one movie, saved list |
 | `api/config.js`, `region.js` | Apps, genres and countries; the visitor's country |
 | `lib/discover.js` | Turns filters into a TMDB query, then re-checks every result |
 | `lib/providers.js` | Merges plans of one app ("Netflix", "Netflix Standard with Ads") |
-| `public/` | The page |
+| `public/` | The page, plus `_headers` for security headers |
 
 TMDB's filters are approximate: a "120 minutes or less" query can return longer films, and "free on
 YouTube" can return films that are only rentable there. Each result is checked against its own
 details before it is shown, which is also how the cards get their length and app logos. Responses are
-cached for 12 hours at Vercel's edge, which keeps the app fast and well under the rate limits.
+cached for 12 hours on Netlify's CDN, which keeps the app fast and well under the rate limits.
 
 Streaming data comes from JustWatch through TMDB. Keep the credits in the footer: both require them.

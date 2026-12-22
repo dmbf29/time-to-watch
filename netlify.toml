@@ -1,0 +1,10 @@
+[build]
+  publish = "public"
+  # No build command: the site is plain static files plus one function.
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
