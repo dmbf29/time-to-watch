@@ -187,5 +187,7 @@ dialog::backdrop { background: rgb(43 11 31 / .7); }
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 30px var(--gutter) max(34px, env(safe-area-inset-bottom)); background: var(--plum); color: #fff1f5; font-size: 15px; }
 footer p { flex: 1 1 300px; max-width: 70ch; }
 footer a { color: var(--sun); }
+footer :focus-visible { outline-color: var(--sun); }
+footer .coffee { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 12px; border-radius: 24px; background: #fd0; color: var(--plum); font-weight: 700; font-size: 16px; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 380px) { .brand { font-size: 18px; gap: 7px; } .brand img { width: 32px; height: 32px; } nav { gap: 6px; } .pill { padding: 0 11px; } }
