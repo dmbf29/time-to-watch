@@ -84,10 +84,24 @@ function syncUrl(movie) {
 }
 
 async function api(path, params, signal) {
-  const res = await fetch(`/api/${path}?${new URLSearchParams(params)}`, { signal });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Something went wrong.');
-  return data;
+  const url = `/api/${path}?${new URLSearchParams(params)}`;
+  // Hosting and mobile networks hiccup now and then, so try again before showing an error.
+  for (const wait of [400, 1200, 0]) {
+    let error;
+    try {
+      const res = await fetch(url, { signal });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data) return data;
+      error = new Error(data?.error || `Something went wrong (error ${res.status}).`);
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) throw Object.assign(error, { final: true });
+    } catch (err) {
+      if (err.final || signal?.aborted) throw err;
+      error ||= new Error('Could not connect.');
+    }
+    if (!wait) throw error;
+    await new Promise((r) => setTimeout(r, wait));
+    signal?.throwIfAborted();
+  }
 }
 
 // ---- formatting ---------------------------------------------------------
@@ -363,7 +377,7 @@ async function showMovie(id, push = true) {
   try {
     m = await api('movie', { id, region: S.region });
   } catch (err) {
-    if (showing === id) box.querySelector('.body').innerHTML = `<p>${esc(err.message)} Close this and try again.</p>`;
+    if (showing === id) box.querySelector('.body').innerHTML = `<p>${esc(err.message)}</p><div class="actions"><button type="button" class="solid" data-retry>Try again</button></div>`;
     return;
   }
   if (showing !== id) return;
@@ -418,6 +432,7 @@ $('movie').addEventListener('click', async (e) => {
   if (e.target === $('movie') || e.target.closest('[data-close]')) return leaveMovie();
   const save = e.target.closest('[data-save]');
   if (save) return toggleSave(Number(save.dataset.save));
+  if (e.target.closest('[data-retry]')) return showMovie(showing, false);
   const share = e.target.closest('[data-share]');
   if (!share) return;
   const url = `${location.origin}/?movie=${showing}`;
