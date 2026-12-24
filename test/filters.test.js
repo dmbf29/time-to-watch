@@ -46,8 +46,15 @@ test('age ratings run mildest first, without unrated', () => {
   assert.deepEqual(ageRatings(undefined), []);
 });
 
+test('Christmas narrows the chosen genres', () => {
+  const p = tmdbParams(filters('christmas=1&genres=35'));
+  assert.equal(p.with_keywords, 207317);
+  assert.equal(p.with_genres, '35');
+  assert.equal('with_keywords' in tmdbParams(filters('')), false);
+});
+
 test('bad input is rejected', () => {
-  for (const s of ['region=USA', 'providers=8,x', 'max=-4', 'how=toString', 'lang=eng', 'certs=PG|R', 'certs=,', 'page=0']) {
+  for (const s of ['region=USA', 'providers=8,x', 'max=-4', 'how=toString', 'lang=eng', 'certs=PG|R', 'certs=,', 'christmas=2', 'page=0']) {
     assert.throws(() => filters(s), { status: 400 }, s);
   }
 });

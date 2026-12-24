@@ -23,7 +23,7 @@ const LANGS = {
   hi: 'Hindi', it: 'Italian', ja: 'Japanese', ko: 'Korean', no: 'Norwegian', pl: 'Polish', pt: 'Portuguese',
   es: 'Spanish', sv: 'Swedish', ta: 'Tamil', te: 'Telugu', th: 'Thai', tr: 'Turkish',
 };
-const DEFAULTS = { min: 0, max: 0, genres: [], certs: [], how: 'stream', rating: 0, era: '', lang: '', sort: 'popular' };
+const DEFAULTS = { min: 0, max: 0, genres: [], christmas: 0, certs: [], how: 'stream', rating: 0, era: '', lang: '', sort: 'popular' };
 
 // ---- storage and state --------------------------------------------------
 
@@ -44,6 +44,7 @@ function clean(raw) {
   return {
     min: minutes(raw.min), max: minutes(raw.max),
     genres: ids(String(raw.genres ?? '')),
+    christmas: Number(raw.christmas) === 1 ? 1 : 0,
     certs: String(raw.certs ?? '').split(',').filter(Boolean),
     how: oneOf(raw.how, HOW, 'stream'),
     rating: Number(oneOf(raw.rating, RATINGS, 0)),
@@ -161,7 +162,9 @@ function quickFilters() {
     const id = genreId(name);
     return id && { label: name, on: S.genres.includes(id), change: () => ({ genres: flip(S.genres, id) }) };
   };
+  const festive = new Date().getMonth() >= 10; // November and December
   return [
+    (festive || S.christmas) && { label: 'Christmas', on: S.christmas, change: () => ({ christmas: S.christmas ? 0 : 1 }) },
     length(LENGTHS[1]),
     length(LENGTHS[0]),
     { label: 'Rated 7+', on: S.rating === 7, change: () => ({ rating: S.rating === 7 ? 0 : 7 }) },
@@ -173,6 +176,7 @@ function quickFilters() {
 function activeFilters() {
   const list = [];
   if (S.min || S.max) list.push([lengthLabel(), { min: 0, max: 0 }]);
+  if (S.christmas) list.push(['Christmas', { christmas: 0 }]);
   for (const id of S.genres) {
     const g = config.genres.find((x) => x.id === id);
     if (g) list.push([g.name, { genres: S.genres.filter((x) => x !== id) }]);
@@ -232,7 +236,10 @@ function drawControls() {
   fill('active', browse ? active.map(([label], i) =>
     `<button type="button" data-remove="${i}" aria-label="Remove filter: ${esc(label)}">${esc(label)} ✕</button>`).join('') : '');
   fill('lengths', LENGTHS.map((l, i) => toggle(l.label, S.min === l.min && S.max === l.max, `data-length="${i}"`)).join(''));
-  fill('genres', config.genres.map((g) => toggle(g.name === 'Science Fiction' ? 'Sci-fi' : g.name, S.genres.includes(g.id), `data-genre="${g.id}"`)).join(''));
+  const genres = config.genres.map((g) => ({ name: g.name === 'Science Fiction' ? 'Sci-fi' : g.name, on: S.genres.includes(g.id), data: `data-genre="${g.id}"` }));
+  genres.push({ name: 'Christmas', on: S.christmas, data: 'data-christmas' });
+  genres.sort((a, b) => a.name.localeCompare(b.name));
+  fill('genres', genres.map((g) => toggle(g.name, g.on, g.data)).join(''));
   $('certs-box').hidden = !config.certs.length;
   fill('certs', config.certs.map((c) => toggle(c, S.certs.includes(c), `data-cert="${esc(c)}"`)).join(''));
   fill('how', Object.entries(HOW).map(([k, label]) => toggle(label, S.how === k, `data-how="${k}"`, '')).join(''));
@@ -328,7 +335,7 @@ async function load(more = false) {
     } else {
       const [from, to] = S.era.split('-');
       const p = { region: S.region, how: S.how, sort: S.sort, page };
-      const extra = { min: S.min, max: S.max, genres: S.genres, certs: S.certs, rating: S.rating, lang: S.lang, from, to, providers: appIds() };
+      const extra = { min: S.min, max: S.max, genres: S.genres, christmas: S.christmas, certs: S.certs, rating: S.rating, lang: S.lang, from, to, providers: appIds() };
       for (const [k, v] of Object.entries(extra)) if (v && String(v)) p[k] = v;
       data = await api('discover', p, abort.signal);
     }
@@ -514,6 +521,7 @@ $('filters').addEventListener('click', (e) => {
   if (!d) return;
   if (d.length) update(setLength(LENGTHS[d.length]));
   else if (d.genre) update({ genres: flip(S.genres, Number(d.genre)) }, 250);
+  else if ('christmas' in d) update({ christmas: S.christmas ? 0 : 1 }, 250);
   else if (d.cert) update({ certs: flip(S.certs, d.cert) }, 250);
   else if (d.how) update({ how: d.how });
   else if (d.rating) update({ rating: Number(d.rating) });
